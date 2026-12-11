@@ -34,7 +34,7 @@
       '<div><h4>Juegos</h4><a href="casi-perfecto.html">Casi Perfecto</a><a href="casino-fortuna.html">Casino Fortuna</a></div>' +
       '<div><h4>Comunidad</h4><a href="ranking.html">Top mundial</a><a href="login.html">Crear cuenta</a></div>' +
       '<div><h4>Tiendas</h4><a href="tienda-casi-perfecto.html">Casi Perfecto</a><a href="tienda-casino-fortuna.html">Casino Fortuna</a></div>' +
-      '</div></div><div class="foot-bottom">© ' + new Date().getFullYear() + ' XandA Juegos · Hecho con bloques</div></footer>';
+      '</div></div><div class="foot-bottom">© ' + new Date().getFullYear() + ' XandA Juegos · Hecho con bloques · <a href="privacidad.html">Política de privacidad</a> · <a href="eliminar-cuenta.html">Eliminar cuenta</a></div></footer>';
   }
 
   function renderAuth() {

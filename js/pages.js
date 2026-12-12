@@ -112,14 +112,31 @@
     /* ================= RANKING ================= */
     ranking: function () {
       var q = new URLSearchParams(location.search);
-      var state = { game: XA.games[q.get('juego')] ? q.get('juego') : 'casi-perfecto', period: 'siempre' }, seq = 0;
+      var state = { game: XA.games[q.get('juego')] ? q.get('juego') : 'casi-perfecto', period: 'siempre', map: q.get('mapa') || 'city' }, seq = 0;
+      var MAP_NAMES = { city: 'Ciudad', forest: 'Bosque', space: 'Marte', candy: 'Dulce', medieval: 'Era medieval', farm: 'Granja', japan: 'Japón', cemetery: 'Cementerio', casino: 'Casino', beach: 'Playa', christmas: 'Navidad' };
+      if (!MAP_NAMES[state.map]) state.map = 'city';
+      /* Casi Perfecto: el récord por mapa vive en Firestore (lo escribe la app) */
+      function cpMap() {
+        return new Promise(function (resolve) {
+          function go() {
+            window.XA_CP.fetchMap(state.map).then(function (list) {
+              list.forEach(function (p) { p.avatar = XA.avatars[p.avatarIndex % XA.avatars.length].id; });
+              resolve({ entries: list, me: null });
+            }).catch(function () { resolve({ entries: [], me: null, offline: true }); });
+          }
+          if (window.XA_CP) go(); else window.addEventListener('xa-cp-ready', go, { once: true });
+        });
+      }
       function draw() {
-        var my = ++seq, g = XA.games[state.game];
+        var my = ++seq, g = XA.games[state.game], isCP = state.game === 'casi-perfecto';
         $$('#rk-games .tab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-g') === state.game); });
         $$('#rk-periods .tab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-p') === state.period); });
-        $('#rk-title').textContent = 'Top mundial · ' + g.name;
+        $$('#rk-maps .tab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-m') === state.map); });
+        $('#rk-maps').style.display = isCP ? '' : 'none';
+        $('#rk-periods').style.display = isCP ? 'none' : '';
+        $('#rk-title').textContent = 'Top mundial · ' + g.name + (isCP ? ' · ' + MAP_NAMES[state.map] : '');
         $('#rk-board').innerHTML = '<p class="note center" style="padding:20px">Cargando ranking…</p>';
-        XA.leaderboard(state.game, state.period).then(function (r) {
+        (isCP ? cpMap() : XA.leaderboard(state.game, state.period)).then(function (r) {
           if (my !== seq) return;
           XA.renderPodium($('#rk-podium'), r.entries, state.game);
           XA.renderBoard($('#rk-board'), r.entries, state.game, 3);
@@ -130,6 +147,10 @@
       }
       function drawMe(mine, g) {
         var u = XA.auth.current(), me = $('#rk-me');
+        if (state.game === 'casi-perfecto') {
+          me.innerHTML = '<div class="grow"><strong>¿QUIERES APARECER AQUÍ?</strong><div>Juega Casi Perfecto en la app y supera el récord de este mapa.</div></div><a class="btn btn-pink btn-sm" href="' + g.page + '">Ir al juego</a>';
+          return;
+        }
         if (u) {
           var txt = mine
             ? 'Vas en el lugar <b>#' + mine.position + '</b> con ' + XA.scoreText(state.game, mine.score) + '.'
@@ -142,6 +163,7 @@
       }
       $$('#rk-games .tab').forEach(function (t) { t.addEventListener('click', function () { state.game = t.getAttribute('data-g'); history.replaceState(null, '', '?juego=' + state.game); draw(); }); });
       $$('#rk-periods .tab').forEach(function (t) { t.addEventListener('click', function () { state.period = t.getAttribute('data-p'); draw(); }); });
+      $$('#rk-maps .tab').forEach(function (t) { t.addEventListener('click', function () { state.map = t.getAttribute('data-m'); history.replaceState(null, '', '?juego=casi-perfecto&mapa=' + state.map); draw(); }); });
       // La posición propia necesita la sesión; el ranking no espera por ella.
       XA.auth.init().then(function () { XA.renderAuth && XA.renderAuth(); draw(); });
       draw();

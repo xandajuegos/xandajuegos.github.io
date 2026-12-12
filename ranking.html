@@ -35,11 +35,24 @@
           <button class="tab" data-p="semana" type="button">Esta semana</button>
           <button class="tab on" data-p="siempre" type="button">De siempre</button>
         </div>
+        <div class="tabs small" id="rk-maps" style="display:none">
+          <button class="tab on" data-m="city" type="button">Ciudad</button>
+          <button class="tab" data-m="forest" type="button">Bosque</button>
+          <button class="tab" data-m="space" type="button">Marte</button>
+          <button class="tab" data-m="candy" type="button">Dulce</button>
+          <button class="tab" data-m="medieval" type="button">Era medieval</button>
+          <button class="tab" data-m="farm" type="button">Granja</button>
+          <button class="tab" data-m="japan" type="button">Japón</button>
+          <button class="tab" data-m="cemetery" type="button">Cementerio</button>
+          <button class="tab" data-m="casino" type="button">Casino</button>
+          <button class="tab" data-m="beach" type="button">Playa</button>
+          <button class="tab" data-m="christmas" type="button">Navidad</button>
+        </div>
         <h2 class="h2 center on-dark" id="rk-title" style="color:#fff;text-shadow:0 3px 0 var(--ink);margin:30px 0 24px">Top mundial</h2>
         <div class="podium" id="rk-podium"></div>
         <div class="board" id="rk-board"></div>
         <div class="me-bar" id="rk-me"></div>
-        <p class="center on-dark" style="margin-top:22px;font-size:.9rem;opacity:.85">Datos de ejemplo. El ranking real se conectará con las puntuaciones de cada juego.</p>
+        <p class="center on-dark" style="margin-top:22px;font-size:.9rem;opacity:.85">Casi Perfecto: el récord de cada mapa se actualiza con las partidas de la app.</p>
       </div>
     </section>
   </main>
@@ -50,6 +63,7 @@
   <script src="js/models.js"></script>
   <script src="js/data.js"></script>
   <script src="js/pages.js"></script>
+  <script type="module" src="js/cp-firestore.js"></script>
   <script src="js/ui.js"></script>
 </body>
 </html>

@@ -113,7 +113,7 @@
     ranking: function () {
       var q = new URLSearchParams(location.search);
       var state = { game: XA.games[q.get('juego')] ? q.get('juego') : 'casi-perfecto', period: 'siempre', map: q.get('mapa') || 'city' }, seq = 0;
-      var MAP_NAMES = { city: 'Ciudad', forest: 'Bosque', space: 'Marte', candy: 'Dulce', medieval: 'Era medieval', farm: 'Granja', japan: 'Japón', cemetery: 'Cementerio', casino: 'Casino', beach: 'Playa', christmas: 'Navidad' };
+      var MAP_NAMES = { city: 'Ciudad', forest: 'Bosque', space: 'Marte', candy: 'Dulce', medieval: 'Era medieval', farm: 'Granja', japan: 'Japón', cemetery: 'Cementerio', casino: 'Casino', beach: 'Playa', christmas: 'Navidad', pirates: 'Piratas' };
       if (!MAP_NAMES[state.map]) state.map = 'city';
       /* Casi Perfecto: el récord por mapa vive en Firestore (lo escribe la app) */
       function cpMap() {

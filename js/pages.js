@@ -307,7 +307,24 @@
         var box = $('#p-game'), head = '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><h2 class="h2" style="margin:0;font-size:1.05rem">' + XA.games[g].name + '</h2></div>';
         $$('#p-tabs .tab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-g') === g); });
         if (g === 'casi-perfecto') {
-          box.innerHTML = head + '<p class="note" style="margin-top:14px">Casi Perfecto aún no sincroniza su progreso con la cuenta. Muy pronto.</p>';
+          box.innerHTML = head + '<p class="note" style="margin-top:14px">Cargando tu progreso…</p>';
+          XA.cpSave().then(function (r) {
+            if ($('#p-tabs .tab.on').getAttribute('data-g') !== 'casi-perfecto') return;
+            if (r.error) { box.innerHTML = head + '<p class="note" style="margin-top:14px">' + esc(r.error) + '</p>'; return; }
+            if (!r.exists) {
+              box.innerHTML = head + '<p class="note" style="margin-top:14px">Todavía no hay progreso de Casi Perfecto en tu cuenta. Abre el juego, entra a tu Perfil y toca “Iniciar sesión” con este correo; se sincronizará aquí.</p><div class="cta-row" style="margin-top:14px"><a class="btn btn-pink btn-sm" href="' + XA.games[g].page + '">Ver el juego</a></div>';
+              return;
+            }
+            var d = r.data || {}, xp = Number(d.xp) || 0, lvl = 1, need = 90;
+            while (xp >= need) { xp -= need; lvl++; need = Math.round(90 + (lvl - 1) * 55); }
+            var best = 0; Object.keys(d.best || {}).forEach(function (k) { best = Math.max(best, Number(d.best[k]) || 0); });
+            var maps = (d.unlocked || []).length + (d.giftMaps || []).length;
+            function stat(v, l) { return '<div class="stat"><b>' + v + '</b>' + l + '</div>'; }
+            box.innerHTML = head +
+              '<div class="stat-grid">' + stat(lvl, 'Nivel') + stat('<span class="coin"></span> ' + XA.num(d.coins || 0), 'Monedas') + stat(XA.num(best), 'Mejor puntaje') + '</div>' +
+              '<div class="stat-grid">' + stat(maps, 'Mapas desbloqueados') + stat((d.unlockedAvatars || []).length, 'Fotos de perfil') + stat((d.gifts || []).length, 'Regalos sin abrir') + '</div>' +
+              '<p class="note">Partidas jugadas: ' + XA.num(d.totalGames || 0) + ' · Última sincronización: ' + (r.updatedAt ? new Date(r.updatedAt).toLocaleString('es-MX') : '—') + '</p>';
+          });
           return;
         }
         var p = u.game;

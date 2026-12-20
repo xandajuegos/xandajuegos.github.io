@@ -4,6 +4,7 @@ import { randomInt } from 'node:crypto';
 import { hashPassword, verifyPassword, burnPasswordCheck, newToken, tokenHash } from './auth.js';
 import { EMAIL_RE, cleanName, cleanAvatar, cleanSave } from './validate.js';
 import playPurchases from './google-play-purchases.js';
+import casiPerfecto from './casi-perfecto.js';
 
 const GAME_SLUG = 'casino-fortuna';
 
@@ -567,6 +568,9 @@ export function createApp(pool, { allowedOrigins = '*', sessionDays = 90, trustP
 
   /* ---------- Compras de monedas de Torre Perfecta (Google Play) ---------- */
   app.use('/api/purchases', playPurchases(pool));
+
+  /* ---------- Cuenta y progreso de Casi Perfecto ---------- */
+  casiPerfecto(app, { pool, requireAuth, wrap, fail, limiter });
 
   /* ---------- Errores ---------- */
   app.use((req, res) => res.status(404).json({ error: { code: 'not_found', message: 'Ruta no encontrada.' } }));

@@ -351,6 +351,12 @@
     }
   };
 
+  /* Progreso de Casi Perfecto guardado en la cuenta. Devuelve { exists, data, updatedAt } o { error } */
+  XA.cpSave = function () {
+    if (!load(TOKEN_KEY, null)) return Promise.resolve({ error: 'Inicia sesión para ver tu progreso.' });
+    return request('/games/casi-perfecto/save').catch(function (e) { return { error: translateError(e) }; });
+  };
+
   /* Ranking real. Devuelve { entries:[{rank,name,avatar,country,score}], me } */
   XA.leaderboard = function (game, period) {
     return request('/leaderboard/' + (XA.GAME_SLUGS[game] || game) + '?limit=25&period=' + (period || 'siempre'))

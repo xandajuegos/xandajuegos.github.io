@@ -317,13 +317,20 @@
             }
             var d = r.data || {}, xp = Number(d.xp) || 0, lvl = 1, need = 90;
             while (xp >= need) { xp -= need; lvl++; need = Math.round(90 + (lvl - 1) * 55); }
-            var best = 0; Object.keys(d.best || {}).forEach(function (k) { best = Math.max(best, Number(d.best[k]) || 0); });
-            var maps = (d.unlocked || []).length + (d.giftMaps || []).length;
+            var best = 0; Object.keys(d.best || {}).forEach(function (k) { var b = d.best[k]; best = Math.max(best, Number(b && typeof b === 'object' ? b.score : b) || 0); });
+            var CP_MAPS = [['city', 'Ciudad'], ['forest', 'Bosque'], ['olympus', 'Olimpo'], ['space', 'Marte'], ['candy', 'Dulce'], ['medieval', 'Era medieval'], ['farm', 'Granja'], ['japan', 'Japón'], ['cemetery', 'Cementerio'], ['casino', 'Casino'], ['beach', 'Playa'], ['christmas', 'Navidad'], ['pirates', 'Piratas'], ['cowboys', 'Vaqueros'], ['magic', 'Magia']];
+            var have = (d.unlocked || []).concat(d.giftMaps || []);
+            var mine = CP_MAPS.filter(function (m) { return have.indexOf(m[0]) >= 0; });
+            var maps = mine.length;
+            function bestOf(id) { var b = d.best && d.best[id]; return Number(b && typeof b === 'object' ? b.score : b) || 0; }
+            var mapsHtml = '<h3 style="font-size:.9rem;margin:22px 0 10px">Mapas desbloqueados (' + maps + ' de ' + CP_MAPS.length + ')</h3><div class="inv">' + mine.map(function (m) {
+              return '<div class="inv-item" style="padding:0;overflow:hidden"><div style="height:96px;background:#c9b6ff center/cover no-repeat url(img/mapas/' + m[0] + '.png)"></div><div style="padding:10px 8px"><strong>' + esc(m[1]) + '</strong><div class="note">Récord: ' + XA.num(bestOf(m[0])) + '</div></div></div>';
+            }).join('') + '</div>';
             function stat(v, l) { return '<div class="stat"><b>' + v + '</b>' + l + '</div>'; }
             box.innerHTML = head +
               '<div class="stat-grid">' + stat(lvl, 'Nivel') + stat('<span class="coin"></span> ' + XA.num(d.coins || 0), 'Monedas') + stat(XA.num(best), 'Mejor puntaje') + '</div>' +
               '<div class="stat-grid">' + stat(maps, 'Mapas desbloqueados') + stat((d.unlockedAvatars || []).length, 'Fotos de perfil') + stat((d.gifts || []).length, 'Regalos sin abrir') + '</div>' +
-              '<p class="note">Partidas jugadas: ' + XA.num(d.totalGames || 0) + ' · Última sincronización: ' + (r.updatedAt ? new Date(r.updatedAt).toLocaleString('es-MX') : '—') + '</p>';
+              mapsHtml + '<p class="note" style="margin-top:18px">Partidas jugadas: ' + XA.num(d.totalGames || 0) + ' · Última sincronización: ' + (r.updatedAt ? new Date(r.updatedAt).toLocaleString('es-MX') : '—') + '</p>';
           });
           return;
         }

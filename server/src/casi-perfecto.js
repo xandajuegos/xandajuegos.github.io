@@ -29,18 +29,7 @@ export function cleanCpSave(raw) {
     if (/^[a-z0-9_-]{1,40}$/i.test(k)) achievements[k] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : !!v;
   }
   const small = (v, n) => (Array.isArray(v) ? JSON.parse(JSON.stringify(v.slice(0, n))) : []);   // regalos / amigos: listas acotadas (el tamaño total ya está limitado)
-  /* misiones, racha y estadísticas de 1 vs 1 (todo acotado: el cliente nunca decide el formato) */
-  const dayS = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) ? String(v) : '');
-  const mlist = (v) => (Array.isArray(v) ? v.slice(0, 6).map((x) => ({
-    id: str(x?.id, 40), type: str(x?.type, 20), tier: int(x?.tier, 2), goal: int(x?.goal, 1e6), reward: int(x?.reward, 1000), prog: int(x?.prog, 1e9), claimed: bool(x?.claimed)
-  })) : []);
-  const mraw = raw.missions && typeof raw.missions === 'object' && !Array.isArray(raw.missions) ? raw.missions : null;
-  const missions = mraw ? {
-    day: dayS(mraw.day), list: mlist(mraw.list), week: dayS(mraw.week), wlist: mlist(mraw.wlist),
-    md: strList(mraw.md, 30, 30), mw: strList(mraw.mw, 30, 30), wd: strList(mraw.wd, 8, 12)
-  } : null;
-  const sraw = raw.streak && typeof raw.streak === 'object' ? raw.streak : {};
-  const streak = { count: int(sraw.count, 100000), best: int(sraw.best, 100000), last: dayS(sraw.last) };
+  /* estadísticas del modo 1 vs 1 (acotadas: el cliente nunca decide el formato) */
   const vraw = raw.vs && typeof raw.vs === 'object' ? raw.vs : {};
   const vs = { played: int(vraw.played, 1e7), wins: int(vraw.wins, 1e7), losses: int(vraw.losses, 1e7), draws: int(vraw.draws, 1e7), bestFloors: int(vraw.bestFloors, 100000) };
   const data = {
@@ -51,7 +40,7 @@ export function cleanCpSave(raw) {
     unlockedAvatars: (Array.isArray(raw.unlockedAvatars) ? raw.unlockedAvatars.slice(0, 60).map((x) => int(x, 200)) : [0, 1, 2]),
     totalCoinsEarned: int(raw.totalCoinsEarned), everChangedAvatar: bool(raw.everChangedAvatar), everChangedUsername: bool(raw.everChangedUsername),
     achievements, friendId: str(raw.friendId, 30), friends: small(raw.friends, 200), gifts: small(raw.gifts, 100), giftMaps: strList(raw.giftMaps, 60, 30),
-    missions, streak, vs
+    vs
   };
   return data;
 }

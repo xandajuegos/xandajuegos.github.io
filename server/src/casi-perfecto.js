@@ -32,7 +32,7 @@ export function cleanCpSave(raw) {
   /* estadísticas del modo 1 vs 1 (acotadas: el cliente nunca decide el formato) */
   const vraw = raw.vs && typeof raw.vs === 'object' ? raw.vs : {};
   const praw = raw.perf && typeof raw.perf === 'object' ? raw.perf : {};
-  const perf = { played: int(praw.played, 1e7), bestFloors: int(praw.bestFloors, 100000) };
+  const perf = { played: int(praw.played, 1e7), wins: int(praw.wins, 1e7), losses: int(praw.losses, 1e7), draws: int(praw.draws, 1e7), bestFloors: int(praw.bestFloors, 100000) };
   const vs = { played: int(vraw.played, 1e7), wins: int(vraw.wins, 1e7), losses: int(vraw.losses, 1e7), draws: int(vraw.draws, 1e7), bestFloors: int(vraw.bestFloors, 100000) };
   const data = {
     coins: int(raw.coins), xp: int(raw.xp), selectedTheme: str(raw.selectedTheme, 30) || 'city',

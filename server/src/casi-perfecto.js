@@ -31,6 +31,8 @@ export function cleanCpSave(raw) {
   const small = (v, n) => (Array.isArray(v) ? JSON.parse(JSON.stringify(v.slice(0, n))) : []);   // regalos / amigos: listas acotadas (el tamaño total ya está limitado)
   /* estadísticas del modo 1 vs 1 (acotadas: el cliente nunca decide el formato) */
   const vraw = raw.vs && typeof raw.vs === 'object' ? raw.vs : {};
+  const praw = raw.perf && typeof raw.perf === 'object' ? raw.perf : {};
+  const perf = { played: int(praw.played, 1e7), bestFloors: int(praw.bestFloors, 100000) };
   const vs = { played: int(vraw.played, 1e7), wins: int(vraw.wins, 1e7), losses: int(vraw.losses, 1e7), draws: int(vraw.draws, 1e7), bestFloors: int(vraw.bestFloors, 100000) };
   const data = {
     coins: int(raw.coins), xp: int(raw.xp), selectedTheme: str(raw.selectedTheme, 30) || 'city',
@@ -40,7 +42,8 @@ export function cleanCpSave(raw) {
     unlockedAvatars: (Array.isArray(raw.unlockedAvatars) ? raw.unlockedAvatars.slice(0, 60).map((x) => int(x, 200)) : [0, 1, 2]),
     totalCoinsEarned: int(raw.totalCoinsEarned), everChangedAvatar: bool(raw.everChangedAvatar), everChangedUsername: bool(raw.everChangedUsername),
     achievements, friendId: str(raw.friendId, 30), friends: small(raw.friends, 200), gifts: small(raw.gifts, 100), giftMaps: strList(raw.giftMaps, 60, 30),
-    vs
+    vs,
+    perf
   };
   return data;
 }
